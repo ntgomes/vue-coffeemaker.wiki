@@ -3,9 +3,9 @@ This wiki page will provide a high-level explanation of how VueCoffeeMaker works
 _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this guide, but not required._ 
 
 # Table of Contents
-* [Getting Started](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide/#getting-started)
+* [Getting Started](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#getting-started)
 * Frontend
-    * The Gateway into Vue
+    * [The Gateway into Vue](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#the-gateway-into-vue)
     * App.vue : The Centerpiece of Structure in VueCoffeeMaker
     * The Components of VueCoffeeMaker
     * Connecting the Components and the Centerpiece
@@ -66,4 +66,64 @@ As an aside, it's helpful to know how `npm` installed all of the required compon
 Therefore, whenever you call `npm install` in your project folder, `npm` will look for what's in the `dependencies` section of your package.json file and download and install from a network the indicated packages into your project. There's also the `dev-dependencies` section of package.json, but that's mostly automatically created when running `vue init` like shown before. <br>
 What this does for you while you are implementing your web application is letting you know which packages/libraries you can import into your code. If you are familiar with Maven when developing in Java, then npm's 'package.json' is much like JavaScript's version of Maven's 'pom.xml'. <br />
 
-Now that you know how VueCoffeeMaker was set up, let's dive in to the source code and figure out how VueCoffeeMaker (and how Vue itself) works behind the scenes. 
+Now that you know how VueCoffeeMaker was set up, let's dive in to the source code in the repo and figure out how VueCoffeeMaker (and how Vue itself) works behind the scenes. 
+
+# Frontend
+## The Gateway into Vue
+Most webpages have metadata stored in their index.html file, and for Vue applications, this is no exception. Looking at `vue-coffeemaker/index.html`, everything inside the `<head>` tags seems to align with other webpage metadata setups.
+```html
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Welcome to the CSC326 CoffeeMaker</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="<%= htmlWebpackPlugin.files.publicPath %>static/img/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="<%= htmlWebpackPlugin.files.publicPath %>static/img/icons/favicon-16x16.png">
+    <!--[if IE]><link rel="shortcut icon" href="/static/img/icons/favicon.ico"><![endif]-->
+
+    <!-- The rest of the header tag is setting up cache storage for mobile devices -->
+```
+But what's interesting is what is contained within the `<body>` tags.
+```html
+    <noscript>
+      This is your fallback content in case JavaScript fails to load.
+    </noscript>
+    <div id="app"></div> <!-- This the entrypoint for the HTML file to inject Vue files -->
+    <%= htmlWebpackPlugin.options.serviceWorkerLoader %>
+```
+That's everything in the body tag. Just a `<noscript>` (in case your JavaScript fails for some reason) and a `<div>`. For traditional web development, the content within the `<body>` tags should be way more than just a single `<div>`. But for development with VueJS, that single `<div>` is all you really need. What's important is that you name the `<div>` element with the same name as the identifier that VueJS will use. As shown above, that name is "app".<br>
+
+So how does Vue connect to the index.html, and what's up with the `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>`? How is that handled?<br>
+To understand how index.html's `<div id="app">` acts as a gateway for VueJS, recall the command that you used earlier to test run the initial set up page for Vue.
+```bash
+npm run dev
+```
+When running this command, `npm` looks for a file in the vue-coffeemaker project folder called [build/dev_server.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/dev-server.js), and executes its contents using NodeJS syntax. How NodeJS works will be covered later in this guide, but one of the statements in build/dev_server.js is the following:
+```js
+const webpackConfig = process.env.NODE_ENV === 'testing'
+  ? require('./webpack.prod.conf')
+  : require('./webpack.dev.conf')
+```
+Since we're running `npm run dev` instead of `npm run build`, the `webpackConfig` constant will be evaluated to `require('./webpack.dev.conf)`, which points to [build/webpack.dev.conf.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/webpack.dev.conf.js). <br>
+build/webpack.dev.conf.js has one particular line of interest that will further explain how Vue connects to index.html.
+```js
+const baseWebpackConfig = require('./webpack.base.conf')
+```
+This will point us to the [build/webpack.base.conf.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/webpack.base.conf.js) file. It is in the file that we find the final link to the connecting with VueJS.
+```js
+  entry: {
+    app: './src/main.js'
+  },
+```
+This points us to [src/main.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/main.js). Inside that file, objects and functions pertaining to Vue will be instantiated and linked to the "app" from `<div id="app">`.
+
+build/webpack.dev.conf.js has one particular code block of interest that will explain the weird "htmlWebpackConfig" tag from index.html:
+```js
+   new HtmlWebpackPlugin({
+      filename: 'index.html',
+      template: 'index.html',
+      inject: true,
+      serviceWorkerLoader: `<script>${fs.readFileSync(path.join(__dirname,
+        './service-worker-dev.js'), 'utf-8')}</script>`
+    }), 
+```
+At a high level, this block of code will replace index.html's `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>` with `<script>${fs.readFileSync(path.join(__dirname, './service-worker-dev.js'), 'utf-8')}</script>`. The file that is mentioned in that injected `<script>` tag is [build/service-worker-dev.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/service-worker-dev.js). The purpose of that file is to reset the web application every time you make an edit to the source files while the development server is live.
