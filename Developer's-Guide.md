@@ -284,4 +284,4 @@ With how it's used above, Vue will check if the reserved variable `$route` has a
 
 With that explained, `<router-view>` will simply render the component that `$route` points to with the space that the CSS allows for it. This is how most SPA applications will work when working with routers.<br>
 
-Speaking of CSS, you may have noticed that App.vue's HTML portion also uses some other special tags, such as `<b-row>` and `<b-col>`. These come from **BootstrapVue**. 
+Speaking of CSS, you may have noticed that App.vue's HTML portion also uses some other special tags, such as `<b-row>` and `<b-col>`. These come from **BootstrapVue**. BootstrapVue (or BV) is much like Bootstrap; it is a CSS library for VueJS offering plenty of elements that can be injected into HTML to make your website look modernized feel.
