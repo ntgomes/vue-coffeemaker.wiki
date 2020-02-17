@@ -269,3 +269,19 @@ router.beforeEach(Vue.prototype.$auth.authRedirectGuard());
 
 export default router;
 ```
+This `router` is a JavaScript object, and one of its properties are `routes`, which are a list of objects with one of their properties being a `path` string. This `path` string matches up the string that was from `<router-link>`'s to attribute. One of its other properties is the `component` property, which links to a corresponding component file. For example, About.vue would be connected to the router by having a `path` called '/about' and the `component` be About. <br>
+
+So in short, src/router/index.js sets up the paths that App.vue's `<router-link>` uses to create proper navigation to the other component files for VueCoffeeMaker.<br>
+
+Now that we went over the majority of what src/router/index.js does, let's go over the last element of importance in App.vue's `<template>` tags: `<router-view>`. The way it's used in App.vue is as follows:
+```vue
+<template v-if="$route.matched.length">
+  <router-view></router-view>
+</template>
+```
+The way the nested `<template>` tags are being used here is much like how HTML handles rendering with `<iframe>`. The exception though is the additional attribute to these `<template>` tags, `v-if`. VueJS, much like other frontend frameworks like Angular and React, does **conditional rendering**. Given one of the conditional attributes (such as `v-if`, `v-else`, `v-if-else`, etc.), VueJS will check to see if the tag it's attached to will render based on the boolean on that conditional attribute.<br>
+With how it's used above, Vue will check if the reserved variable `$route` has a length greater than 0. `<router-link>` will set the `$route` variable automatically if its `to` attribute is correctly setup. <br>
+
+With that explained, `<router-view>` will simply render the component that `$route` points to with the space that the CSS allows for it. This is how most SPA applications will work when working with routers.<br>
+
+Speaking of CSS, you may have noticed that App.vue's HTML portion also uses some other special tags, such as `<b-row>` and `<b-col>`. These come from **BootstrapVue**. 
