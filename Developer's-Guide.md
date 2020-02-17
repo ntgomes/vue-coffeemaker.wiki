@@ -114,9 +114,16 @@ This will point us to the [build/webpack.base.conf.js](https://github.com/ntgome
     app: './src/main.js'
   },
 ```
-This points us to [src/main.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/main.js). Inside that file, objects and functions pertaining to Vue will be instantiated and linked to the "app" from `<div id="app">`.
-
-build/webpack.dev.conf.js has one particular code block of interest that will explain the weird "htmlWebpackConfig" tag from index.html:
+This points us to [src/main.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/main.js). Inside that file, objects and functions pertaining to Vue will be instantiated and linked to the "app" from `<div id="app">`. Through the instantiation of the `Vue` object shown in the below code block, Vue will be connected to index.html.
+```js
+new Vue({
+  el: '#app', // Let Vue verify the div entrypoint by wait of id
+  router, // Set up link paths and authentication service
+  template: '<App/>',
+  components: { App } // The primary component (webpage content) to generate is from App.vue
+}); 
+```
+Backtracking to build/webpack.dev.conf.js, another purpose of that script is that it has one particular code block of interest that will explain the weird "htmlWebpackConfig" tag from index.html:
 ```js
    new HtmlWebpackPlugin({
       filename: 'index.html',
@@ -126,4 +133,7 @@ build/webpack.dev.conf.js has one particular code block of interest that will ex
         './service-worker-dev.js'), 'utf-8')}</script>`
     }), 
 ```
-At a high level, this block of code will replace index.html's `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>` with `<script>${fs.readFileSync(path.join(__dirname, './service-worker-dev.js'), 'utf-8')}</script>`. The file that is mentioned in that injected `<script>` tag is [build/service-worker-dev.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/service-worker-dev.js). The purpose of that file is to reset the web application every time you make an edit to the source files while the development server is live.
+At a high level, this block of code will replace index.html's `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>` with `<script>${fs.readFileSync(path.join(__dirname, './service-worker-dev.js'), 'utf-8')}</script>`. The file that is mentioned in that injected `<script>` tag is [build/service-worker-dev.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/service-worker-dev.js). The purpose of that file is to reset the web application every time you make an edit to the source files while the development server is live. This is a pretty handy supplementary feature to have for web developers.
+
+## App.vue : The Centerpiece of Structure in VueCoffeeMaker
+Now that you know how VueJS connects to the base index.html file, the next step is to understand how the frontend for VueCoffeeMaker is structured in terms of the .vue files. .vue files are files that serve as an extension to regular HTML/CSS/JS files.
