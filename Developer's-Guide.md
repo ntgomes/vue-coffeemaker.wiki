@@ -6,7 +6,7 @@ _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this
 * [Getting Started](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#getting-started)
 * Frontend
     * [The Gateway into Vue](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#the-gateway-into-vue)
-    * App.vue : The Centerpiece of Structure in VueCoffeeMaker
+    * [App.vue : The Centerpiece of Structure in VueCoffeeMaker](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer's-Guide#appvue--the-centerpiece-of-structure-in-vuecoffeemaker)
     * The Components of VueCoffeeMaker
     * Connecting the Components and the Centerpiece
 * Backend
