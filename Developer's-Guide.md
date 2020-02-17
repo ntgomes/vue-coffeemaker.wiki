@@ -8,7 +8,6 @@ _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this
     * [The Gateway into Vue](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#the-gateway-into-vue)
     * [App.vue : The Centerpiece of Structure in VueCoffeeMaker](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer's-Guide#appvue--the-centerpiece-of-structure-in-vuecoffeemaker)
     * The Components of VueCoffeeMaker
-    * Connecting the Components and the Centerpiece
 * Backend
     * server.js : Working with Node.js
     * api.js : Work with REST API
@@ -16,7 +15,7 @@ _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this
 # Getting Started
 Before looking at the code, it would be helpful to know how the project was initially set up. VueCoffeeMaker was created using `vue-cli`, which is a fast command-line program for easily creating a template for VueJS projects.<br/>
 
-To get `vue-cli`, you must first have `npm` installed on your computer. `npm` stands for Node Package Manager, and is the standard for importing modules and libraries within your JavaScript code. With over hundreds of thousands of packages today, `npm` serves as a repository for functionality that you want in your program that someone else has already coded for you.<br/>
+To get `vue-cli`, you must first have `npm` installed on your computer. `npm` stands for **Node Package Manager**, and is the standard for importing modules and libraries within your JavaScript code. With over hundreds of thousands of packages today, `npm` serves as a repository for functionality that you want in your program that someone else has already coded for you.<br/>
 To install `npm`, you should ensure that Node.js is installed on your computer. The download link for that can be found here: [https://nodejs.org/en/download/](https://nodejs.org/en/download/). Node.js will be covered later in this guide.
 
 Once Node.js is installed, you can go into a directory of your choice and open Command Prompt/Terminal at that location. Then type in the following:<br/>
@@ -92,7 +91,7 @@ But what's interesting is what is contained within the `<body>` tags.
 ```
 That's everything in the body tag. Just a `<noscript>` (in case your JavaScript fails for some reason) and a `<div>`. For traditional web development, the content within the `<body>` tags should be way more than just a single `<div>`. But for development with VueJS, that single `<div>` is all you really need. What's important is that you name the `<div>` element with the same name as the identifier that VueJS will use. As shown above, that name is "app".<br>
 
-So how does Vue connect to the index.html, and what's up with the `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>`? How is that handled?<br>
+_So how does Vue connect to the index.html, and what's up with the `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>`? How is that handled?_<br>
 To understand how index.html's `<div id="app">` acts as a gateway for VueJS, recall the command that you used earlier to test run the initial set up page for Vue.
 ```bash
 npm run dev
@@ -103,7 +102,7 @@ const webpackConfig = process.env.NODE_ENV === 'testing'
   ? require('./webpack.prod.conf')
   : require('./webpack.dev.conf')
 ```
-Since we're running `npm run dev` instead of `npm run build`, the `webpackConfig` constant will be evaluated to `require('./webpack.dev.conf)`, which points to [build/webpack.dev.conf.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/webpack.dev.conf.js). <br>
+Since we're running `npm run dev`, the `webpackConfig` constant will be evaluated to `require('./webpack.dev.conf)`, which points to [build/webpack.dev.conf.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/webpack.dev.conf.js). <br>
 build/webpack.dev.conf.js has one particular line of interest that will further explain how Vue connects to index.html.
 ```js
 const baseWebpackConfig = require('./webpack.base.conf')
@@ -133,8 +132,140 @@ Backtracking to build/webpack.dev.conf.js, another purpose of that script is tha
         './service-worker-dev.js'), 'utf-8')}</script>`
     }), 
 ```
-At a high level, this block of code will replace index.html's `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>` with `<script>${fs.readFileSync(path.join(__dirname, './service-worker-dev.js'), 'utf-8')}</script>`. The file that is mentioned in that injected `<script>` tag is [build/service-worker-dev.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/service-worker-dev.js). The purpose of that file is to reset the web application every time you make an edit to the source files while the development server is live. This is a pretty handy supplementary feature to have for web developers.
+At a high level, this block of code will replace index.html's `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>` with `<script>${fs.readFileSync(path.join(__dirname, './service-worker-dev.js'), 'utf-8')}</script>`. The file that is mentioned in that injected `<script>` tag is [build/service-worker-dev.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/build/service-worker-dev.js). The purpose of that file is to reset the web application cache every time you make an edit to the source files while the development server is live. This is a pretty handy supplementary feature to have for web developers.
 
 ## App.vue : The Centerpiece of Structure in VueCoffeeMaker
-Now that you know how VueJS connects to the base index.html file, the next step is to understand how the frontend for VueCoffeeMaker is structured in terms of the .vue files. .vue files are files that serve as an extension to regular HTML/CSS/JS files. In VueJS, these types of files are known as component files. <br>
-App.vue, which is located in [src/App.vue](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/App.vue) is a component file whose structure is somewhat different compared to the rest of the component files that you will view in this project. App.vue serves as a HUB that establishes the connections between the other component files. In most VueJS projects, App.vue serves as the component comprising the home/default webpage.
+Now that you know how VueJS connects to the base index.html file, the next step is to understand how the frontend for VueCoffeeMaker is structured in terms of the .vue files. .vue files are files that serve as an extension to regular HTML/CSS/JS files. In VueJS, these types of files are known as **component files**. <br>
+App.vue, which is located in [src/App.vue](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/App.vue), is a component file whose structure is somewhat different compared to the rest of the component files that you will view in this project. App.vue serves as a HUB that establishes the connections between the other component files. In most VueJS projects, App.vue serves as the component comprising the home/default webpage, and this is also true for VueCoffeeMaker.<br>
+
+_But how does Vue know that App.vue is the default page to load?_ Recall that in src/main.js, the Vue instance was instantiated like so:
+```js
+new Vue({
+  el: '#app', // Let Vue verify the div entrypoint by wait of id
+  router, // Set up link paths and authentication service
+  template: '<App/>',
+  components: { App } // The primary component (webpage content) to generate is from App.vue
+}); 
+```
+`components: { App }` tells Vue that the only component file to load is a .vue file call App, which translates to App.vue.<br>
+
+But there are multiple component files in this project, so why aren't they considered in that instantiation as well? This is because in a **single-page application** (SPA), Vue only needs one component file, and will assume that same component file will handle the rendering of the rest of the components. As you will see, App.vue will handle the loading of the other Vue components, so for now, `components: { App }` is sufficient. <br>
+
+Now let's dive into App.vue and see how that works. As aforementioned, .vue files are just extensions of .html files and are the essential structures for Vue performs. Unlike .html files, .vue wraps `<html>` and `<body>` tags within a `<template>` tag. This allows for flexible design for copying over designs, and reduces the boilerplate in the code, as everything you were going to write in a `<template>` was going to go into `<html>` and `<body>` tags anyways.<br>
+
+Let's first consider everything in App.vue's `<template>` tags:
+```vue
+<template>
+  <div id="app">
+    <b-row>
+      <b-col>
+        <h1 class='cm-home-header'>Coffee Maker</h1>
+        <p><em>You are logged {{ loggedIn ? 'in' : 'out' }}. </em>
+        <a href="#" v-if="loggedIn" @click.prevent="logout">Click here to log out.</a></p>
+        <h4>Available Options</h4>
+        <ul>
+          <li>
+            <router-link to="/about">About CoffeeMaker</router-link>
+          </li>
+          <li>
+            <router-link to="/editInventory">Update Inventory</router-link>
+          </li>
+          <li>
+            <router-link to="/addRecipe">Add a Recipe</router-link>
+          </li>
+          <li>
+            <router-link to="/deleteRecipe">Delete Recipe</router-link>
+          </li>
+          <li>
+            <router-link to="/editRecipe">Edit a Recipe</router-link>
+          </li>
+          <li>
+            <router-link to="/makeCoffee">Make Coffee</router-link>
+          </li>
+        </ul>
+        <hr />
+      </b-col>
+      <b-col cols="8">
+        <template v-if="$route.matched.length">
+          <router-view></router-view>
+        </template>
+      </b-col>
+    </b-row>
+  </div>
+</template>
+```
+Notice the pattern of `<router-link>` list items. <br>
+_What's `<router-link>` in this context?_ Basically, `<router-link>` is Vue's version of HTML's `<a>` tag. It's set up in a very different way, but once that setup is done, `<router-link>` essentially looks and performs like a very fast `<a>` tag.<br>
+
+`<router-link>` will play a key part into rendering the `<router-view>` tag above, but before we cover `<router-view>`, let's go over how the setup for `<router-link>` is done.<br>
+For a given `<router-link>` tag, note the attribute that follows it:
+```vue
+<router-link to="/about">About CoffeeMaker</router-link>
+```
+_Where is the `to` attribute's "/about" string coming from?_ To answer that, we must backtrack to the Vue instance in main.js:
+```js
+import router from './router';
+
+/*
+  ... Code for main.js
+*/
+
+new Vue({
+  el: '#app', // Let Vue verify the div entrypoint by wait of id
+  router, // Set up link paths and authentication service
+```
+In short, the `router` object that was imported from "./router" that will establish the connections that App.vue will  use for the `<router-link>` tags.<br>
+
+"./router" points to [src/router/index.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/router/index.js), and inside that file, we see a constant variable called `router` being instantiated.
+```js
+const router = new Router({
+  mode: 'history',
+  base: __dirname,
+  routes: [
+    { path: '/about', component: About },
+    {
+      path: '/editInventory',
+      component: EditInventory,
+      meta: {
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/addRecipe',
+      component: AddRecipe,
+      meta: {
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/deleteRecipe',
+      component: DeleteRecipe,
+      meta: {
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/editRecipe',
+      component: EditRecipe,
+      meta: {
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/makeCoffee',
+      component: MakeCoffee,
+      meta: {
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/implicit/callback',
+      component: Auth.handleCallback()
+    }
+  ]
+});
+
+router.beforeEach(Vue.prototype.$auth.authRedirectGuard());
+
+export default router;
+```
