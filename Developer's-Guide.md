@@ -91,7 +91,7 @@ But what's interesting is what is contained within the `<body>` tags.
 ```
 That's everything in the body tag. Just a `<noscript>` (in case your JavaScript fails for some reason) and a `<div>`. For traditional web development, the content within the `<body>` tags should be way more than just a single `<div>`. But for development with VueJS, that single `<div>` is all you really need. What's important is that you name the `<div>` element with the same name as the identifier that VueJS will use. As shown above, that name is "app".<br>
 
-_So how does Vue connect to the index.html, and what's up with the `<%= htmlWebpackPlugin.options.serviceWorkerLoader %>`? How is that handled?_<br>
+_So how does Vue connect to the index.html, and what's up with the `<%=htmlWebpackPlugin.options.serviceWorkerLoader %>`? How is that handled?_<br>
 To understand how index.html's `<div id="app">` acts as a gateway for VueJS, recall the command that you used earlier to test run the initial set up page for Vue.
 ```bash
 npm run dev
