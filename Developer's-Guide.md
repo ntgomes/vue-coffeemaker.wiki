@@ -10,8 +10,10 @@ _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this
     * [The Components of VueCoffeeMaker](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#the-components-of-vuecoffeemaker)
 * Backend
     * [server.js : Working with Node.js](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#serverjs--working-with-nodejs)
-    * api.js : Working with REST API
-    * Okta Authentication
+    * [api.js : Working with REST API](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#apijs--working-with-rest-api)
+* Miscellaneous
+    * Okta Authentication [Not yet completed]
+    * What's Missing?
 
 # Getting Started
 Before looking at the code, it would be helpful to know how the project was initially set up. VueCoffeeMaker was created using `vue-cli`, which is a fast command-line program for easily creating a template for VueJS projects.<br/>
@@ -678,4 +680,59 @@ const client = axios.create({
   json: true
 });
 ```
-The above code imports Vue and axios to set up the middleware between the frontend and the backend. `axios` is the de facto package for handling the creation of an HTTP request.
+The above code imports Vue and axios to set up the middleware between the frontend and the backend. `axios` is the de facto package for handling the creation of an HTTP request. Note that `baseURL` points to the server's port and that `json` is set to true so that data being encrypted and decrypted is of JSON format. 
+```js
+export default {
+  async execute (method, resource, data) {
+    // inject the accessToken for each request
+    const accessToken = await Vue.prototype.$auth.getAccessToken()
+    return client({
+      method,
+      url: resource,
+      data,
+      headers: {
+        Authorization: `Bearer ${accessToken}`
+      }
+    }).then(req => req.data)
+  },
+```
+The next code block above is to set up the behavior for transforming and sending a JSON into a JWT anytime the `execute()` method is called. `execute()` requires a method (the HTTP request type), the resource to affect (the endpoint), and (possibly) the data (which is dependent on the HTTP request type). The way its described now may be a bit confusing, but as we cover the next block of code, it will be clear.
+```js
+  // API calls for Inventory
+  getInventory () {
+    return this.execute('get', '/inventory');
+  },
+  updateInventory (inventoryData) {
+    return this.execute('put', '/inventory/', inventoryData);
+  },
+  // API calls for Recipe
+  getRecipes () {
+    return this.execute('get', '/recipes');
+  },
+  getRecipe (id) {
+    return this.execute('get', `/recipes/${id}`);
+  },
+  createRecipe (recipe) {
+    return this.execute('post', '/recipes', recipe);
+  },
+  deleteRecipe (id) {
+    return this.execute('delete', `/recipes/${id}`);
+  },
+  editRecipe (id, newRecipe) {
+    return this.execute('put', `/recipes/${id}`, newRecipe);
+  }
+```
+The above code block is describes the different HTTP that component file scripts can call to execute the corresponding API call for axios:
+* `getInventory()`: An HTTP GET request; returns the single inventory object from the database
+* `updateInventory()`: An HTTP PUT request; given an inventory object, the inventory's fields in the database will be updated with the given inventory's fields.
+* `getRecipes()`: An HTTP GET request; returns a list of all recipe objects in the database
+* `getRecipe(id)`: An HTTP GET request; given an integer ID, the method will return a recipe object of the corresponding ID
+* `createRecipe(recipe)`: An HTTP POST request; given a recipe, it will add that recipe to the Recipes table in the database
+* `deleteRecipe(id)`: An HTTP DELETE request; given an integer ID, the recipe that has a matching ID in the database will be deleted from the database
+* `editRecipe(id, newRecipe)`: An HTTP PUT request; given an integer ID and a given recipe object, the recipe with the matching ID in the database will be updated based on the fields of the given recipe.
+
+Note that the `resource` parameter in the `execute()` call looks very similar to the endpoints created in server.js's Finale initialization. And that's the point; that's how the HTTP request will properly target the right endpoint and make MySQL calls on it using Sequelize. <br>
+
+And that's how it's all connected; the frontend component file scripts will import api.js and make REST API calls when necessary. api.js will interpret that request and set up the JSON and JWT to send to the server. Once the server authenticates the JWT and converts it back to JSON, it will use Sequelize to make the corresponding operations to the database models.<br>
+
+That basically explains how VueCoffeeMaker works behind the scenes. The only other topics are covering how Okta Authentication works and to go over what is currently missing/incomplete in the current version of VueCoffeeMaker.  
