@@ -326,6 +326,7 @@ Vue component files usually require their scripts to be in a format similar to t
 * **computed**: a class holding some methods that are used for form validation and for conditional rendering
 * **watch**: an object whose properties will run a function once they have been changed or accessed
 * **methods**: a class that holds methods that can be invoked by the rest of the script
+
 For App.vue, the only data that needs to be accessed by the HTML portion is the `loggedIn` variable, which the template will use to indicate whether or not a user is logged onto VueCoffeeMaker. There is also a created() function that is set, so everytime a user looks the SPA, they will be asked to log on.<br>
 
 There is also the `watch` option being used, and so App.vue will return a check for the login status of the user every time they navigate to a different component file.  There is the `computed` option, which holds functions that the HTML can use; this is contrasted by the `methods` option, which can be only used inside the `<script>` tags.<br>
