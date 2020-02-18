@@ -7,10 +7,11 @@ _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this
 * Frontend
     * [The Gateway into Vue](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#the-gateway-into-vue)
     * [App.vue : The Centerpiece of Structure in VueCoffeeMaker](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer's-Guide#appvue--the-centerpiece-of-structure-in-vuecoffeemaker)
-    * The Components of VueCoffeeMaker
+    * [The Components of VueCoffeeMaker](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#the-components-of-vuecoffeemaker)
 * Backend
     * server.js : Working with Node.js
     * api.js : Work with REST API
+    * Okta Authentication
 
 # Getting Started
 Before looking at the code, it would be helpful to know how the project was initially set up. VueCoffeeMaker was created using `vue-cli`, which is a fast command-line program for easily creating a template for VueJS projects.<br/>
@@ -284,7 +285,7 @@ With how it's used above, Vue will check if the reserved variable `$route` has a
 
 With that explained, `<router-view>` will simply render the component that `$route` points to with the space that the CSS allows for it. This is how most SPA applications will work when working with routers.<br>
 
-Speaking of CSS, you may have noticed that App.vue's HTML portion also uses some other special tags, such as `<b-row>` and `<b-col>`. These come from **BootstrapVue**. BootstrapVue (or BV) is much like Bootstrap; it is a CSS library for VueJS offering plenty of elements that can be injected into HTML to make your website have a modernized look.
+Speaking of CSS, you may have noticed that App.vue's HTML portion also uses some other special tags, such as `<b-row>` and `<b-col>`. These come from **BootstrapVue**. BootstrapVue (or BV) is much like Bootstrap; it is a CSS library for VueJS offering plenty of elements that can be injected into HTML to make your website have a modernized look. The way it's being used here is to space out a good portion of the screen to hold the `<router-view>` content.
 
 Finally, let's cover the `<script>` portion of App.vue. Almost all component files require some form of JavaScript to piece together local variables. The `<script>` tags contain the following:
 ```js
@@ -334,3 +335,10 @@ There is also the `watch` option being used, and so App.vue will return a check 
 And that's how App.vue is structured! Next, we will cover how all of the VueCoffeeMaker components work in the backend.
 
 ## The Components of VueCoffeeMaker
+From the user's perspective, App.vue doesn't do much. It serves to hold the links to the important parts of the SPA; specifically, the links to edit the inventory, add a recipe, edit a recipe, delete a recipe, and make a coffee order. Thus, there are component files that correspond to each of these features for the SPA.
+* AddRecipe.vue : for adding a recipe
+* DeleteRecipe.vue : for deleting an existing recipe
+* EditInventory.vue : for editing the inventory count
+* EditRecipe.vue : for editing an existing recipe
+* MakeCoffee.vue : for making a coffee order
+
