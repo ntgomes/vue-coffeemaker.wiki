@@ -561,3 +561,30 @@ const oktaJwtVerifier = new OktaJwtVerifier({
 const pwProp = PropertiesReader(`${__dirname}/props/secureInfo.properties`);
 ```
 
+3. Set up Express: <br> When you instantiate the express framework, you usually have to specify the **Cross-Origin Resource Sharing** (CORS) protocol and the resource parsing method. Nowadays, we generally use `cors` and `body-parser` libraries since they use a standard setup for these protocols and frees us from the worry of properly setting these up for web applications.
+```js
+const app = express();
+app.use(cors());
+app.use(bodyParser.json());
+```
+
+4: Enabling an Authentication (JWT Access) Route:<br> At a high level, objects made in JavaScript (formatted in **JavaScript Object Notation** (JSON)) have to be encrypted when being sent over a network. The standard/secure way to equip them is to transform them into a **JSON Web Token** (JWT). All JWTs come with a prefix called an access token. It is our authenticating service's job to break apart and verify this access token for secure data transmissions. The block of code below uses OktaJwtVerfier (From Step 2) to set that all up.
+```js
+app.use((req, res, next) => {
+  // require every request to have an authorization header
+  if (!req.headers.authorization) {
+    return next(new Error('Authorization header is required'));
+  }
+  const parts = req.headers.authorization.trim().split(' ');
+  const accessToken = parts.pop();
+  oktaJwtVerifier.verifyAccessToken(accessToken, 'api://default')
+    .then((jwt) => {
+      req.user = {
+        uid: jwt.claims.uid,
+        email: jwt.claims.sub
+      }
+      next();
+    })
+    .catch(next) // jwt did not verify!
+});
+```
