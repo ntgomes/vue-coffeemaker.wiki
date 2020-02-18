@@ -284,4 +284,52 @@ With how it's used above, Vue will check if the reserved variable `$route` has a
 
 With that explained, `<router-view>` will simply render the component that `$route` points to with the space that the CSS allows for it. This is how most SPA applications will work when working with routers.<br>
 
-Speaking of CSS, you may have noticed that App.vue's HTML portion also uses some other special tags, such as `<b-row>` and `<b-col>`. These come from **BootstrapVue**. BootstrapVue (or BV) is much like Bootstrap; it is a CSS library for VueJS offering plenty of elements that can be injected into HTML to make your website look modernized feel.
+Speaking of CSS, you may have noticed that App.vue's HTML portion also uses some other special tags, such as `<b-row>` and `<b-col>`. These come from **BootstrapVue**. BootstrapVue (or BV) is much like Bootstrap; it is a CSS library for VueJS offering plenty of elements that can be injected into HTML to make your website have a modernized look.
+
+Finally, let's cover the `<script>` portion of App.vue. Almost all component files require some form of JavaScript to piece together local variables. The `<script>` tags contain the following:
+```js
+export default {
+  name: 'app',
+  data () {
+    return {
+      loggedIn: false
+    }
+  },
+  async created () {
+    await this.refreshLogin();
+  },
+  watch: {
+    // everytime a route is changed refresh the activeUser
+    // eslint-disable-next-line quote-props
+    '$route': 'refreshLogin'
+  },
+  methods: {
+    login () {
+      this.$auth.loginRedirect();
+    },
+    async refreshLogin () {
+      const activeUser = await this.$auth.getUser();
+      this.loggedIn = (activeUser != null);
+    },
+    async logout () {
+      await this.$auth.logout();
+      await this.refreshLogin();
+      this.$router.push('/');
+    }
+  }
+}
+```
+Vue component files usually require their scripts to be in a format similar to the format above. What is wrapped in the `export default` is an object with some of its properties (called options) defined. For the extent of VueCoffeeMaker, Vue keeps track of the following options:
+* **name**: the name of the Vue component that the script is derived from; usually used for recursive component files (like components that hold menu/tabular items) and debugging.  
+* **data()**: a function that generally returns what variables the template has access to for conditional rendering and other variable behaviors. Without this, you are losing the point of using Vue in the first place.
+* **created()**: a function that runs once a component file has been loaded
+* **computed**: a class holding some methods that are used for form validation and for conditional rendering
+* **watch**: an object whose properties will run a function once they have been changed or accessed
+* **methods**: a class that holds methods that can be invoked by the rest of the script
+For App.vue, the only data that needs to be accessed by the HTML portion is the `loggedIn` variable, which the template will use to indicate whether or not a user is logged onto VueCoffeeMaker. There is also a created() function that is set, so everytime a user looks the SPA, they will be asked to log on.<br>
+
+There is also the `watch` option being used, and so App.vue will return a check for the login status of the user every time they navigate to a different component file.  There is the `computed` option, which holds functions that the HTML can use; this is contrasted by the `methods` option, which can be only used inside the `<script>` tags.<br>
+
+And that's how App.vue is structured! Next, we will cover how all of the VueCoffeeMaker components work in the backend.
+
+## The Components of VueCoffeeMaker
