@@ -10,7 +10,7 @@ _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this
     * [The Components of VueCoffeeMaker](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#the-components-of-vuecoffeemaker)
 * Backend
     * [server.js : Working with Node.js](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#serverjs--working-with-nodejs)
-    * api.js : Work with REST API
+    * api.js : Working with REST API
     * Okta Authentication
 
 # Getting Started
@@ -568,7 +568,7 @@ app.use(cors());
 app.use(bodyParser.json());
 ```
 
-4: Enabling an Authentication (JWT Access) Route:<br> At a high level, objects made in JavaScript (formatted in **JavaScript Object Notation** (JSON)) have to be encrypted when being sent over a network. The standard/secure way to equip them is to transform them into a **JSON Web Token** (JWT). All JWTs come with a prefix called an access token. It is our authenticating service's job to break apart and verify this access token for secure data transmissions. The block of code below uses OktaJwtVerfier (From Step 2) to set that all up.
+4. Enabling an Authentication (JWT Access) Route:<br> At a high level, objects made in JavaScript (formatted in **JavaScript Object Notation** (JSON)) have to be encrypted when being sent over a network. The standard/secure way to equip them is to transform them into a **JSON Web Token** (JWT). All JWTs come with a prefix called an access token. It is our authenticating service's job to break apart and verify this access token for secure data transmissions. The block of code below uses Express and OktaJwtVerfier (from Step 2 and 3) to set that all up.
 ```js
 app.use((req, res, next) => {
   // require every request to have an authorization header
@@ -588,3 +588,94 @@ app.use((req, res, next) => {
     .catch(next) // jwt did not verify!
 });
 ```
+
+5. Connect to the cm-vue database using Sequelize: <br> The `cm-vue` database was instantiated in MySQL Workbench, and so all we have to do is let Sequelize know about its general properties, as well as the username and password to the MySQL instance. We also test this connection with the `authenticate()` method. Note that the password is in a properties file that is not located in this repo.
+```js
+const database = new Sequelize('cm-vue', 'root', pwProp.get('sequelize.db.password').trim(), {
+  host: 'localhost',
+  port: 3306,
+  dialect: 'mysql'
+});
+
+// Confirm the connection
+database.authenticate().then(() => {
+  console.log('Successfully connected to cm-vue database');
+}).catch((err) => {
+  console.log(`Connection to database failed: ${err}`);
+  throw err;
+});
+```
+
+6. Set up models for use in the database: <br> Once we have successfully authenticated the connection to the `cm-vue` database, we'll need to initialize the two models/objects that are used in VueCoffeeMaker: Inventory and Recipe. For ease of access and readability, these models are defined in [src/models/Inventory.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/models/Inventory.js) and [src/models/Recipe.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/models/Recipe.js) respectively, and the way their structured is pretty self-explanatory.
+```js
+const Inventory = require('./models/Inventory');
+const Recipe = require('./models/Recipe');
+
+Inventory.init(database, Sequelize);
+Recipe.init(database, Sequelize);
+```
+
+7. Set up Finale to allow REST endpoints to work with Inventory and Recipe: <br> Now that the Inventory and Recipe models are set up in the database, Finale should now be set up to work with these models through HTTP protocols. Keep in mind the names of the `endpoints` that are part of this initialization:
+```js
+finale.initialize({
+  app,
+  sequelize: database
+});
+
+// Create the dynamic REST resource for our Inventory model
+finale.resource({
+  model: Inventory,
+  endpoints: ['/inventory']
+});
+finale.resource({
+  model: Recipe,
+  endpoints: ['/recipes', '/recipes/:id']
+});
+```
+
+8. Ready the database and start the server: <br> Now that everything in this script has been initialized, it's time to ready the database and start the server. First, we ready the database by running the `sync()` command, which forces to database to save and refresh with all recent information. Then, we use Node+Express to begin listening to requests from the REST API. Afterwards, we set up the default values in the Inventory for VueCoffeeMaker and inform the user that everything is ready.
+```js
+database
+  .sync({ force: true })
+  .then(() => {
+    app.listen(8081, () => {
+      console.log('Listening to port localhost:8081');
+    });
+
+    // Set up the initial database environment; reset inventory ingredients
+    Inventory.create({
+      chocolate: 15,
+      coffee: 15,
+      milk: 15,
+      sugar: 15
+    }).then((inventory) => {
+      console.log('Set default values to Inventory');
+      console.log('Server successfully started');
+    }).catch((err) => {
+      console.log(`Could not set default values: ${err}`);
+    });
+  });
+```
+
+And that's all that server.js does. To run the server, we go to the project folder and run:
+```bash
+node ./src/server
+```
+As aforementioned, this will start the server (backend) at localhost:8081, while the frontend will run in localhost:8080. It is extremely important that both ports are **not** the same.<br>
+
+_But where is the logic for sending HTTP requests to the server?_ This leads us to our next section of the guide.
+
+## api.js : Working with REST API
+The remaining .js file of importance is src/api.js, which is located [here](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/api.js).<br> api.js doesn't utilize a Node.js architecture, but its job is to be provide a class for component file scripts to make HTTP requests. In the overall SPA architecture, api.js would serve as the "middleware" script. <br>
+
+Let's go over how it works:
+```js
+import Vue from 'vue';
+import axios from 'axios';
+
+const client = axios.create({
+  baseURL: 'http://localhost:8081/',
+  json: true
+});
+```
+The above code imports Vue and axios to set up the middleware between the frontend and the backend. `axios` is the de facto package for handling the creation of an HTTP request.
