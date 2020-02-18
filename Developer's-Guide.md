@@ -9,7 +9,7 @@ _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this
     * [App.vue : The Centerpiece of Structure in VueCoffeeMaker](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer's-Guide#appvue--the-centerpiece-of-structure-in-vuecoffeemaker)
     * [The Components of VueCoffeeMaker](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#the-components-of-vuecoffeemaker)
 * Backend
-    * server.js : Working with Node.js
+    * [server.js : Working with Node.js](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#serverjs--working-with-nodejs)
     * api.js : Work with REST API
     * Okta Authentication
 
@@ -345,4 +345,219 @@ From the user's perspective, App.vue doesn't do much. It serves to hold the link
 
 Note: For a user to access the content of any component file other than About.vue, they must be logged in using Okta Authentication services. Okta Authentication will be covered later in this guide.<br>
 
-Many of the above component files have very similar design patterns when rendering to the user, so instead of going over each component file, covering each common design pattern would be more effective. 
+Many of the above component files have very similar design patterns when rendering to the user, so instead of going over each component file, covering each of the few common design patterns would be more effective. 
+<dl>
+<dt>BootstrapVue Forms </dt>
+<dd>
+Since VueCoffeeMaker is all about gathering a group of inputs from the user when they click "Submit", forms are a very easy way of accomplishing this functionality. Using AddRecipe.vue as an example, here are how forms are usually formatted in BV:
+</dd>
+</dl>
+
+```vue
+     <b-form @submit="onSubmit" @reset="onReset" v-if="show">
+        <b-form-group id="input-group-1" label="Name:" label-for="input-1">
+          <b-form-input
+            id="input-1"
+            v-model="model.name"
+            type="text"
+            required
+            placeholder="Enter recipe name"
+          ></b-form-input>
+        </b-form-group>
+        <b-form-group id="input-group-2" label="Price:" label-for="input-2">
+          <b-form-input
+            id="input-2"
+            v-model="model.price"
+            type="number"
+            required
+            placeholder="Enter recipe price"
+          ></b-form-input>
+          <b-form-invalid-feedback :state="validatePrice">
+            Amount must be greater than 0.
+          </b-form-invalid-feedback>
+        </b-form-group>
+        <b-form-group id="input-group-3" label="Coffee:" label-for="input-3">
+          <b-form-input
+            id="input-3"
+            v-model="model.coffee"
+            type="number"
+            required
+            placeholder="Enter amount of coffee"
+          ></b-form-input>
+          <b-form-invalid-feedback :state="validateCoffee">
+            Amount must be greater than 0.
+          </b-form-invalid-feedback>
+        </b-form-group>
+        <b-form-group id="input-group-4" label="Milk:" label-for="input-4">
+          <b-form-input
+            id="input-4"
+            v-model="model.milk"
+            type="number"
+            required
+            placeholder="Enter amount of milk"
+          ></b-form-input>
+          <b-form-invalid-feedback :state="validateMilk">
+            Amount must be greater than 0.
+          </b-form-invalid-feedback>
+        </b-form-group>
+        <b-form-group id="input-group-5" label="Sugar:" label-for="input-5">
+          <b-form-input
+            id="input-5"
+            v-model="model.sugar"
+            type="number"
+            required
+            placeholder="Enter amount of sugar"
+          ></b-form-input>
+          <b-form-invalid-feedback :state="validateSugar">
+            Amount must be greater than 0.
+          </b-form-invalid-feedback>
+        </b-form-group>
+        <b-form-group id="input-group-6" label="Chocolate:" label-for="input-6">
+          <b-form-input
+            id="input-6"
+            v-model="model.chocolate"
+            type="number"
+            required
+            placeholder="Enter amount of chocolate"
+          ></b-form-input>
+          <b-form-invalid-feedback :state="validateChocolate">
+            Amount must be greater than 0.
+          </b-form-invalid-feedback>
+        </b-form-group>
+        <b-button type="submit" variant="warning">Submit</b-button>
+        <b-button type="reset" variant="danger">Reset</b-button>
+      </b-form>
+
+<!-- In the scripts... -->
+  data () {
+    return {
+      model: {},
+      show: true,
+      submitted: false,
+      success: false
+    }
+  },
+  computed: {
+    validatePrice () {
+      return this.model.price > 0;
+    },
+    validateCoffee () {
+      return this.model.coffee > 0;
+    },
+    validateMilk () {
+      return this.model.milk > 0;
+    },
+    validateSugar () {
+      return this.model.sugar > 0;
+    },
+    validateChocolate () {
+      return this.model.chocolate > 0;
+    }
+  },
+  methods: {
+    onSubmit (evt) {
+      evt.preventDefault();
+      this.createRecipe();
+    },
+    onReset (evt) {
+      evt.preventDefault();
+      // Reset our form values
+      this.model.name = '';
+      this.model.price = '';
+      this.model.coffee = '';
+      this.model.milk = '';
+      this.model.sugar = '';
+      this.model.chocolate = '';
+      // Trick to reset/clear native browser form validation state
+      this.show = false;
+      this.$nextTick(() => {
+        this.show = true;
+      });
+      this.submitted = false;
+    }
+  }
+```
+<dl>
+<dt>Loading Card </dt>
+<dd>
+We want the user to be able to know when the system is still processing information from database/backend operations. Thus, a simple loading indicator using BV's b-alert along with some conditional rendering will do the trick.
+</dd>
+</dl>
+
+```vue
+<b-alert :show="loading" variant="info">Loading existing recipes...</b-alert>
+
+<!-- In scripts -->
+  data () {
+    return {
+      loading: true,
+  //...
+  methods: {
+    async refreshRecipeList () {
+      this.loading = true;
+      this.recipes = await api.getRecipes();
+      this.loading = false;
+      this.selected = '';
+    }
+    //...
+  }
+```
+<dl>
+<dt>Conditional Loading </dt>
+<dd>
+It would be a pain for the developer to hardcode a way to render a list of similar objects without knowing the size of the list. Luckily, Vue's conditional rendering takes care of that for us with v-for and v-bind.
+</dd>
+</dl>
+
+```vue
+        <b-form-radio 
+          :show="!loading" 
+          v-for="recipe in recipes" 
+          v-bind:key="recipe.id" 
+          v-model="selected" 
+          :value="recipe.id">
+            {{recipe.name}}
+        </b-form-radio>
+        <b-card-text v-if="recipes.length==0">No recipes found.</b-card-text>
+```
+
+And that is basically all of the design patterns used to essentially construct every component of VueCoffeeMaker.<br>
+
+But so far, this only covers the rendering of the content to the screen and, for a web application, handling operations at the level of the client infrastructure.<br>
+_So where is VueCoffeeMaker handling recipe and inventory operations from? Where is that information stored? If it's not a part of the client infrastructure, how does the SPA communicate with it?_
+
+To answer this question, we'll need to go into backend.
+
+# Backend
+## server.js : Working with Node.js
+At a high level, VueCoffeeMaker starts up and runs its backend separately (that is, on a separate port of the same IP address). It does this by executing the contents of [src/server.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/server.js).<br>
+
+server.js utilizes Node, Express, Sequelize, Finale, and Okta Authentication to carry out its functionality. Let's briefly go over what these technologies do at a high level:
+* **Node**: According to EloquentJavaScript, Node is "a program that allows you to apply your JavaScript skills outside of the browser. With it, you can build anything from small command line tools to HTTP servers that power dynamic websites.... Node was initially conceived for the purpose of making asynchronous programming easy and convenient." Node, or Node.js, is what we will use to make part of our computer run as a server for VueCoffeeMaker.
+* **Express**: Because Node is set up to create regular JavaScript programs, its general use case means that it's not suited to make HTTP servers without a lot of additional boilerplate code. Express was made to solve that issue and make setting up a server with Node very easy. By importing and using the Express framework, Node will automatically be given the tools that most modern web applications use for startup, maintenance, and shutdown.
+* **Sequelize**: Sequelize is a database framework for JavaScript web applications, and allows the developer to easily connect and perform SQL operations on an existing database. It also supports a plethora of SQL dialects, such as MySQL, SQLite, Teradata, Oracle, etc..
+* **Finale**: Finale is a REST API framework often used in conjunction with the latest versions of Sequelize and axios. A very helpful explanation for REST API can be found in [this video](https://www.youtube.com/watch?v=Q-BpqyOT3a8). Essentially, Finale helps the developer to create clean code to manage REST API and HTTP operations for **Create-Read-Update-Delete** (CRUD) applications.
+* **Okta Authentication**: This will be covered later in this guide, but at a high level, we need authentication to send objects over a network securely. Otherwise, hackers would be able to break VueCoffeeMaker and corrupt the database.
+
+With that all being explained, let's go over what server.js does:
+1. Import all necessary dependencies: <br> We'll first need to import all of the necessary packages to make the server function properly. As you may have seen, many of our .js files were doing this, but were using `import XXX from './XXX'`. But .js using Node need to import dependencies a bit differently using `require()`:
+```js 
+const express = require('express');
+const cors = require('cors');   // For sending object data
+const bodyParser = require('body-parser');   // For parsing object data
+const PropertiesReader = require('properties-reader');  // For reading secure information
+const Sequelize = require('sequelize');
+const finale = require('finale-rest');
+const OktaJwtVerifier = require('@okta/jwt-verifier'); 
+```
+
+2. Set up authentication in the server:<br> The server will then start up its authentication services for API calls and database connections. It does this with OktaJwtVerfier and PropertiesReader, which were imported from the last step.
+```js
+const oktaJwtVerifier = new OktaJwtVerifier({
+  clientId: '0oa24v71hg6BByTwx4x6',
+  issuer: 'https://dev-881738.okta.com/oauth2/default'
+});
+
+const pwProp = PropertiesReader(`${__dirname}/props/secureInfo.properties`);
+```
+
