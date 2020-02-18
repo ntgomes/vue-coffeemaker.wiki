@@ -336,9 +336,13 @@ And that's how App.vue is structured! Next, we will cover how all of the VueCoff
 
 ## The Components of VueCoffeeMaker
 From the user's perspective, App.vue doesn't do much. It serves to hold the links to the important parts of the SPA; specifically, the links to edit the inventory, add a recipe, edit a recipe, delete a recipe, and make a coffee order. Thus, there are component files that correspond to each of these features for the SPA.
-* AddRecipe.vue : for adding a recipe
-* DeleteRecipe.vue : for deleting an existing recipe
-* EditInventory.vue : for editing the inventory count
-* EditRecipe.vue : for editing an existing recipe
-* MakeCoffee.vue : for making a coffee order
+* [About.vue](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/components/About.vue) : not linked a feature; gives a general overview of the application
+* [AddRecipe.vue](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/components/AddRecipe.vue) : for adding a recipe
+* [DeleteRecipe.vue](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/components/DeleteRecipe.vue) : for deleting an existing recipe
+* [EditInventory.vue](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/components/EditInventory.vue) : for editing the inventory count
+* [EditRecipe.vue](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/components/EditRecipe.vue) : for editing an existing recipe
+* [MakeCoffee.vue](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/components/MakeCoffee.vue) : for making a coffee order
 
+Note: For a user to access the content of any component file other than About.vue, they must be logged in using Okta Authentication services. Okta Authentication will be covered later in this guide.<br>
+
+Many of the above component files have very similar design patterns when rendering to the user, so instead of going over each component file, covering each common design pattern would be more effective. 
