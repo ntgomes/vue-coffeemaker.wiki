@@ -12,7 +12,6 @@ _A little knowledge in HTML, CSS, and JavaScript is recommended for reading this
     * [server.js : Working with Node.js](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#serverjs--working-with-nodejs)
     * [api.js : Working with REST API](https://github.com/ntgomes/vue-coffeemaker/wiki/Developer%27s-Guide#apijs--working-with-rest-api)
 * Miscellaneous
-    * Okta Authentication [Not yet completed]
     * What's Missing?
 
 # Getting Started
@@ -163,8 +162,6 @@ Let's first consider everything in App.vue's `<template>` tags:
     <b-row>
       <b-col>
         <h1 class='cm-home-header'>Coffee Maker</h1>
-        <p><em>You are logged {{ loggedIn ? 'in' : 'out' }}. </em>
-        <a href="#" v-if="loggedIn" @click.prevent="logout">Click here to log out.</a></p>
         <h4>Available Options</h4>
         <ul>
           <li>
@@ -221,6 +218,8 @@ In short, the `router` object that was imported from "./router" that will establ
 
 "./router" points to [src/router/index.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/router/index.js), and inside that file, we see a constant variable called `router` being instantiated.
 ```js
+Vue.use(Router);
+
 const router = new Router({
   mode: 'history',
   base: __dirname,
@@ -228,47 +227,26 @@ const router = new Router({
     { path: '/about', component: About },
     {
       path: '/editInventory',
-      component: EditInventory,
-      meta: {
-        requiresAuth: true
-      }
+      component: EditInventory
     },
     {
       path: '/addRecipe',
-      component: AddRecipe,
-      meta: {
-        requiresAuth: true
-      }
+      component: AddRecipe
     },
     {
       path: '/deleteRecipe',
-      component: DeleteRecipe,
-      meta: {
-        requiresAuth: true
-      }
+      component: DeleteRecipe
     },
     {
       path: '/editRecipe',
-      component: EditRecipe,
-      meta: {
-        requiresAuth: true
-      }
+      component: EditRecipe
     },
     {
       path: '/makeCoffee',
-      component: MakeCoffee,
-      meta: {
-        requiresAuth: true
-      }
-    },
-    {
-      path: '/implicit/callback',
-      component: Auth.handleCallback()
+      component: MakeCoffee
     }
   ]
 });
-
-router.beforeEach(Vue.prototype.$auth.authRedirectGuard());
 
 export default router;
 ```
@@ -292,34 +270,7 @@ Speaking of CSS, you may have noticed that App.vue's HTML portion also uses some
 Finally, let's cover the `<script>` portion of App.vue. Almost all component files require some form of JavaScript to piece together local variables. The `<script>` tags contain the following:
 ```js
 export default {
-  name: 'app',
-  data () {
-    return {
-      loggedIn: false
-    }
-  },
-  async created () {
-    await this.refreshLogin();
-  },
-  watch: {
-    // everytime a route is changed refresh the activeUser
-    // eslint-disable-next-line quote-props
-    '$route': 'refreshLogin'
-  },
-  methods: {
-    login () {
-      this.$auth.loginRedirect();
-    },
-    async refreshLogin () {
-      const activeUser = await this.$auth.getUser();
-      this.loggedIn = (activeUser != null);
-    },
-    async logout () {
-      await this.$auth.logout();
-      await this.refreshLogin();
-      this.$router.push('/');
-    }
-  }
+  name: 'app'
 }
 ```
 Vue component files usually require their scripts to be in a format similar to the format above. What is wrapped in the `export default` is an object with some of its properties (called options) defined. For the extent of VueCoffeeMaker, Vue keeps track of the following options:
@@ -520,7 +471,7 @@ It would be a pain for the developer to hardcode a way to render a list of simil
           :value="recipe.id">
             {{recipe.name}}
         </b-form-radio>
-        <b-card-text v-if="recipes.length==0">No recipes found.</b-card-text>
+        <b-card-text v-if="recipes.length==0 && !loading">No recipes found.</b-card-text>
 ```
 
 And that is basically all of the design patterns used to essentially construct every component of VueCoffeeMaker.<br>
@@ -534,12 +485,11 @@ To answer this question, we'll need to go into backend.
 ## server.js : Working with Node.js
 At a high level, VueCoffeeMaker starts up and runs its backend separately (that is, on a separate port of the same IP address). It does this by executing the contents of [src/server.js](https://github.com/ntgomes/vue-coffeemaker/blob/master/vue-coffeemaker/src/server.js).<br>
 
-server.js utilizes Node, Express, Sequelize, Finale, and Okta Authentication to carry out its functionality. Let's briefly go over what these technologies do at a high level:
+server.js utilizes Node, Express, Sequelize, and Finale to carry out its functionality. Let's briefly go over what these technologies do at a high level:
 * **Node**: According to EloquentJavaScript, Node is "a program that allows you to apply your JavaScript skills outside of the browser. With it, you can build anything from small command line tools to HTTP servers that power dynamic websites.... Node was initially conceived for the purpose of making asynchronous programming easy and convenient." Node, or Node.js, is what we will use to make part of our computer run as a server for VueCoffeeMaker.
 * **Express**: Because Node is set up to create regular JavaScript programs, its general use case means that it's not suited to make HTTP servers without a lot of additional boilerplate code. Express was made to solve that issue and make setting up a server with Node very easy. By importing and using the Express framework, Node will automatically be given the tools that most modern web applications use for startup, maintenance, and shutdown.
 * **Sequelize**: Sequelize is a database framework for JavaScript web applications, and allows the developer to easily connect and perform SQL operations on an existing database. It also supports a plethora of SQL dialects, such as MySQL, SQLite, Teradata, Oracle, etc..
 * **Finale**: Finale is a REST API framework often used in conjunction with the latest versions of Sequelize and axios. A very helpful explanation for REST API can be found in [this video](https://www.youtube.com/watch?v=Q-BpqyOT3a8). Essentially, Finale helps the developer to create clean code to manage REST API and HTTP operations for **Create-Read-Update-Delete** (CRUD) applications.
-* **Okta Authentication**: This will be covered later in this guide, but at a high level, we need authentication to send objects over a network securely. Otherwise, hackers would be able to break VueCoffeeMaker and corrupt the database.
 
 With that all being explained, let's go over what server.js does:
 1. Import all necessary dependencies: <br> We'll first need to import all of the necessary packages to make the server function properly. As you may have seen, many of our .js files were doing this, but were using `import XXX from './XXX'`. But .js using Node need to import dependencies a bit differently using `require()`:
@@ -550,16 +500,10 @@ const bodyParser = require('body-parser');   // For parsing object data
 const PropertiesReader = require('properties-reader');  // For reading secure information
 const Sequelize = require('sequelize');
 const finale = require('finale-rest');
-const OktaJwtVerifier = require('@okta/jwt-verifier'); 
 ```
 
-2. Set up authentication in the server:<br> The server will then start up its authentication services for API calls and database connections. It does this with OktaJwtVerfier and PropertiesReader, which were imported from the last step.
+2. Set up authentication in the database:<br> The server will then start up its authentication services for database connections. It does this with PropertiesReader, which were imported from the last step.
 ```js
-const oktaJwtVerifier = new OktaJwtVerifier({
-  clientId: '0oa24v71hg6BByTwx4x6',
-  issuer: 'https://dev-881738.okta.com/oauth2/default'
-});
-
 const pwProp = PropertiesReader(`${__dirname}/props/secureInfo.properties`);
 ```
 
@@ -570,24 +514,10 @@ app.use(cors());
 app.use(bodyParser.json());
 ```
 
-4. Enabling an Authentication (JWT Access) Route:<br> At a high level, objects made in JavaScript (formatted in **JavaScript Object Notation** (JSON)) have to be encrypted when being sent over a network. The standard/secure way to equip them is to transform them into a **JSON Web Token** (JWT). All JWTs come with a prefix called an access token. It is our authenticating service's job to break apart and verify this access token for secure data transmissions. The block of code below uses Express and OktaJwtVerfier (from Step 2 and 3) to set that all up.
+4. Processing HTTP requests:<br> At a high level, HTTP is a famous protocol for sending requests over a network. It utilizes GET, PUT, POST, and DELETE types of requests to fetch, update, add, and delete objects from a database table respectively. The following block of code will allow us to run a request once the server receives it.
 ```js
 app.use((req, res, next) => {
-  // require every request to have an authorization header
-  if (!req.headers.authorization) {
-    return next(new Error('Authorization header is required'));
-  }
-  const parts = req.headers.authorization.trim().split(' ');
-  const accessToken = parts.pop();
-  oktaJwtVerifier.verifyAccessToken(accessToken, 'api://default')
-    .then((jwt) => {
-      req.user = {
-        uid: jwt.claims.uid,
-        email: jwt.claims.sub
-      }
-      next();
-    })
-    .catch(next) // jwt did not verify!
+  next();
 });
 ```
 
@@ -684,15 +614,10 @@ The above code imports Vue and axios to set up the middleware between the fronte
 ```js
 export default {
   async execute (method, resource, data) {
-    // inject the accessToken for each request
-    const accessToken = await Vue.prototype.$auth.getAccessToken()
     return client({
       method,
       url: resource,
-      data,
-      headers: {
-        Authorization: `Bearer ${accessToken}`
-      }
+      data
     }).then(req => req.data)
   },
 ```
